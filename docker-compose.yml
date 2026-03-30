@@ -1,0 +1,31 @@
+version: '3.8'
+
+services:
+  salon-agent:
+    build: .
+    ports:
+      - "8501:8501"
+    environment:
+      - OPENAI_API_KEY=${OPENAI_API_KEY}
+      - ELEVENLABS_API_KEY=${ELEVENLABS_API_KEY}
+      - DATABASE_PATH=/app/data/salon.db
+      - SALON_NAME="My Salon"
+      - SALON_LOCATION="City, Country"
+      - SALON_PHONE="+1-234-567-8900"
+      - SALON_EMAIL="contact@salon.com"
+    volumes:
+      - ./data:/app/data
+    healthcheck:
+      test: ["CMD", "curl", "-f", "http://localhost:8501/_stcore/health"]
+      interval: 30s
+      timeout: 10s
+      retries: 3
+      start_period: 40s
+    restart: unless-stopped
+
+# Usage:
+# 1. Create .env file with:
+#    OPENAI_API_KEY=sk-...
+#    ELEVENLABS_API_KEY=...
+# 2. Run: docker-compose up
+# 3. Visit: http://localhost:8501
